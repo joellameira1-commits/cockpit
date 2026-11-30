@@ -178,10 +178,10 @@ const GlobeLive=(()=>{
 <script>
 {
 /* Projets suivis : ajouter un projet = une ligne ici et une source côté serveur. */
-const API='https://fywxiyhtpbjzhxpvopak.supabase.co/functions/v1/divinorya';
+const BASE='https://fywxiyhtpbjzhxpvopak.supabase.co/functions/v1/',API=BASE+'divinorya';let relies={divinorya:true,axeltomed:null},file=[],fileId=0;
 const PROJETS=[
   {id:'divinorya',nom:'Divinorya',couleur:'#f2c46d',info:'Abonnements Le Cercle et packs de lectures',source:'divinorya'},
-  {id:'axeltomed',nom:'AxeltoMed',couleur:'#7cc4ff',info:'Abonnements récurrents des structures médicales',source:null}
+  {id:'axeltomed',nom:'AxeltoMed',couleur:'#7cc4ff',info:'Abonnements récurrents, factures payées dans Bexio (saisie hebdomadaire)',source:'bexio'}
 ];
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chf=new Intl.NumberFormat('fr-CH',{style:'currency',currency:'CHF'}),chf0=new Intl.NumberFormat('fr-CH',{style:'currency',currency:'CHF',maximumFractionDigits:0});
@@ -189,26 +189,28 @@ const nomPays=p=>{try{return p&&p!=='ZZ'?new Intl.DisplayNames(['fr'],{type:'reg
 const LIB={vente:'Paiement',abonnement:'Nouvel abonnement',renouvellement:'Renouvellement',resiliation:'Résiliation',essai:'Essai gratuit'};
 let code='',g=null,filtre='tous',vus=new Set(),evs=[],stats={},sim=null,poll=0;
 try{code=sessionStorage.getItem('ckCode')||''}catch(e){}
-async function api(b){const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,code})});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.erreur||r.status);e.code=j.erreur;throw e}return j}
+async function api(b,f){const r=await fetch(f?BASE+f:API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,code})});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.erreur||r.status);e.code=j.erreur;throw e}return j}
 const dvEv=v=>({...v,projet:'divinorya',libelle:v.mode==='payment'?'Pack de 5 lectures':!v.montant?'Le Cercle, essai':v.montant>=8900?'Le Cercle, annuel':'Le Cercle, mensuel',type:v.mode==='payment'?'vente':!v.montant?'essai':'abonnement',mensuel:v.montant>=8900?Math.round(v.montant/12):v.montant,periode:v.montant>=8900?'an':'mois'});
 function monter(demo){if(g)g.destroy();g=GlobeLive.mount($('#globe'),{titre:'Encaissé, tous projets',projets:PROJETS.map(p=>({id:p.id,nom:p.nom,couleur:p.couleur})),demo});vus=new Set();evs=[];rendreAct()}
 function ajouter(ev,anime){if(ev.id&&vus.has(ev.id))return;if(ev.id)vus.add(ev.id);ev._neuf=anime;evs.unshift(ev);evs=evs.slice(0,300);g.push(ev,anime);rendreAct();rendreProjets()}
+function rejouer(L){L.forEach(v=>{if(!vus.has(v.id)&&!file.some(x=>x.id===v.id))file.push(v)});if(!fileId)fileId=setInterval(()=>{const v=file.shift();if(!v){clearInterval(fileId);fileId=0;return}ajouter(v,true)},2600)}
+async function axel(prem){try{const d=await api({action:'axeltomed',depuis:0},'cockpit');relies.axeltomed=!!d.relie;if(!d.relie)return;stats.axeltomed={actifs:d.clientsActifs,mrr:d.mrr};const L=d.ventes.map(v=>({...v,projet:'axeltomed'}));if(prem)L.forEach(v=>ajouter(v,false));else rejouer(L)}catch(e){relies.axeltomed=false}}
 function rendreProjets(){$('#projets').innerHTML=PROJETS.map(p=>{const L=evs.filter(e=>e.projet===p.id),s=stats[p.id]||{};const enc=g?.projets[p.id]?.total||0;
   const mois=L.filter(e=>e.t>Date.now()/1000-30*86400);
-  return `<article class="pj ${p.source||sim?'':'vide'}" style="--c:${p.couleur}"><h3>${esc(p.nom)}</h3><p>${esc(p.info)}</p><div class="kp">
+  const ok=sim||relies[p.id];return `<article class="pj ${ok?'':'vide'}" style="--c:${p.couleur}"><h3>${esc(p.nom)}</h3><p>${esc(p.info)}</p><div class="kp">
     <div><b>${chf.format(enc/100)}</b><span>encaissé</span></div><div><b>${s.mrr!=null?chf0.format(s.mrr):'–'}</b><span>revenu mensuel</span></div>
     <div><b>${s.actifs??'–'}</b><span>abonnés payants</span></div><div><b>${mois.length}</b><span>mouvements sur 30 jours</span></div></div>
-    ${p.source||sim?'':'<p class="relier">Source à relier : les abonnements apparaîtront ici dès le branchement.</p>'}</article>`}).join('')}
+    ${ok?(p.id==='axeltomed'&&!sim?'<p class="relier" style="color:var(--mute)">Bexio relu toutes les 10 minutes ; une saisie hebdomadaire se rejoue sur le globe.</p>':''):'<p class="relier">Source à relier : saisir le jeton Bexio côté serveur.</p>'}</article>`}).join('')}
 function rendreAct(){const L=evs.filter(e=>filtre==='tous'||e.projet===filtre).slice(0,60);
   $('#act').innerHTML=L.length?L.map(e=>{const p=PROJETS.find(x=>x.id===e.projet)||PROJETS[0],neg=e.type==='resiliation',d=new Date(e.t*1000);
-    return `<tr class="${e._neuf?'neuf':''}"><td data-l="Heure">${d.toLocaleDateString('fr-CH',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'})}</td><td data-l="Projet" style="--c:${p.couleur}"><span class="pt"></span>${esc(p.nom)}</td><td data-l="Mouvement">${esc(e.libelle||LIB[e.type]||'')}</td><td data-l="Pays">${esc(nomPays(e.pays))}</td><td data-l="Montant" class="n ${neg?'neg':''}">${e.montant?(neg?'− ':'')+chf.format(e.montant/100):'–'}</td></tr>`}).join(''):'<tr><td colspan="5" class="vide-t">Aucun mouvement pour le moment. Les paiements s’afficheront ici dès leur arrivée.</td></tr>';
+    return `<tr class="${e._neuf?'neuf':''}"><td data-l="Heure">${d.toLocaleDateString('fr-CH',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'})}</td><td data-l="Projet" style="--c:${p.couleur}"><span class="pt"></span>${esc(p.nom)}</td><td data-l="Mouvement">${esc([e.client,e.libelle||LIB[e.type]].filter(Boolean).join(', '))}</td><td data-l="Pays">${esc(nomPays(e.pays))}</td><td data-l="Montant" class="n ${neg?'neg':''}">${e.montant?(neg?'− ':'')+chf.format(e.montant/100):'–'}</td></tr>`}).join(''):'<tr><td colspan="5" class="vide-t">Aucun mouvement pour le moment. Les paiements s’afficheront ici dès leur arrivée.</td></tr>';
   evs.forEach(e=>e._neuf=false)}
 function filtres(){$('#filtres').innerHTML=[{id:'tous',nom:'Tous les projets'},...PROJETS].map(p=>`<button type="button" data-f="${p.id}" aria-pressed="${filtre===p.id}">${esc(p.nom)}</button>`).join('');
   $('#filtres').querySelectorAll('button').forEach(b=>b.onclick=()=>{filtre=b.dataset.f;filtres();rendreAct()})}
 function majHeure(t){$('#maj').innerHTML=`<i></i>${esc(t)}`}
 async function stat(){try{const d=await api({action:'cockpit',jours:30});stats.divinorya={actifs:d.abos.filter(a=>a.statut==='active').length,mrr:d.abos.filter(a=>a.statut==='active').reduce((s,a)=>s+(a.montant||0)/(a.intervalle==='year'?12:1),0)/100}}catch(e){}}
-async function demarrer(){$('#err').textContent='';try{const d=await api({action:'flux',depuis:0});$('#entree').remove();monter(false);d.ventes.forEach(v=>ajouter(dvEv(v),false));await stat();rendreProjets();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'));
-    clearInterval(poll);poll=setInterval(async()=>{if(document.hidden)return;try{const d=await api({action:'flux',depuis:Math.floor(Date.now()/1000)-86400});const n=d.ventes.filter(v=>!vus.has(v.id));n.forEach(v=>ajouter(dvEv(v),true));if(n.length)await stat(),rendreProjets();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'))}catch(e){majHeure('Connexion interrompue, nouvel essai dans 15 s')}},15000)}
+async function demarrer(){$('#err').textContent='';try{const d=await api({action:'flux',depuis:0});$('#entree').remove();monter(false);d.ventes.forEach(v=>ajouter(dvEv(v),false));await stat();await axel(true);let tour=0;rendreProjets();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'));
+    clearInterval(poll);poll=setInterval(async()=>{if(document.hidden)return;try{const d=await api({action:'flux',depuis:Math.floor(Date.now()/1000)-86400});const n=d.ventes.filter(v=>!vus.has(v.id));n.forEach(v=>ajouter(dvEv(v),true));if(n.length)await stat();if(++tour%4===0)await axel(false);rendreProjets();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'))}catch(e){majHeure('Connexion interrompue, nouvel essai dans 15 s')}},15000)}
   catch(e){$('#err').textContent=e.code==='code'?'Code refusé. Vérifiez-le et réessayez.':'Le serveur ne répond pas. Vérifiez la connexion internet et réessayez.';try{sessionStorage.removeItem('ckCode')}catch(x){}}}
 $('#f').onsubmit=e=>{e.preventDefault();code=$('#code').value;try{sessionStorage.setItem('ckCode',code)}catch(x){}demarrer()};
 $('#sim').onclick=()=>{$('#entree').remove();monter(true);majHeure('Simulation, aucune donnée réelle');let n=0;
