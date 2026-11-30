@@ -32,6 +32,7 @@ tr.neuf td{animation:flash 2.4s ease-out}@keyframes flash{0%{background:rgba(242
 #entree h2{font-size:22px;margin:0 0 6px}#entree p{color:var(--mute);font-size:14px;margin:0 0 16px}
 label{display:block;font-size:14px;margin-bottom:6px}input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#06121e;border:1px solid var(--line);border-radius:10px;padding:12px}
 .act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.act .prim{background:#f2c46d;color:#1a1206;border:0;font-weight:600}
+.bxc{display:flex;flex-direction:column;gap:8px;max-width:760px}.bxl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.bxl span{font-weight:600}.bxl small{color:var(--mute);display:block;font-weight:400}.bxl .ko{color:#ff9b9b}.prim{background:#f2c46d;color:#1a1206;border:0;font-weight:600}
 .err{color:#ff9b9b;font-size:14px;min-height:1.4em;margin:8px 0 0}
 @media(max-width:600px){#globe{height:640px;border-radius:14px}.gl-flux li:nth-child(n+3){display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
 /* ===== GlobeLive ===== */
@@ -66,6 +67,7 @@ label{display:block;font-size:14px;margin-bottom:6px}input{width:100%;font:inher
 <header><h1>Cockpit général</h1><p class="maj" id="maj"><i></i>Connexion…</p></header>
 <section class="band"><div id="globe"></div></section>
 <section class="band"><h2>Projets</h2><div class="projets" id="projets"></div></section>
+<section class="band"><h2>Comptes Bexio</h2><div id="bxc" class="bxc"></div></section>
 <section class="band"><h2>Activité en direct</h2><div class="filtres" id="filtres"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Heure</th><th>Projet</th><th>Mouvement</th><th>Pays</th><th>Montant</th></tr></thead><tbody id="act"></tbody></table></div></section>
 <div id="entree"><form id="f"><h2>Cockpit général</h2><p>Saisissez votre code administrateur. Il reste sur cet appareil le temps de la session.</p>
@@ -177,48 +179,56 @@ const GlobeLive=(()=>{
 </script>
 <script>
 {
-/* Projets suivis : ajouter un projet = une ligne ici et une source côté serveur. */
-const BASE='https://fywxiyhtpbjzhxpvopak.supabase.co/functions/v1/',API=BASE+'divinorya';let autoriserBx=false,relies={divinorya:true,axeltomed:null},file=[],fileId=0;
-const PROJETS=[
-  {id:'divinorya',nom:'Divinorya',couleur:'#f2c46d',info:'Abonnements Le Cercle et packs de lectures',source:'divinorya'},
-  {id:'axeltomed',nom:'AxeltoMed',couleur:'#7cc4ff',info:'Abonnements récurrents, factures payées dans Bexio (saisie hebdomadaire)',source:'bexio'}
-];
+/* Projets suivis. Les comptes Bexio reliés s'ajoutent seuls : un projet par entreprise, AxeltoMed à part (factures dont le titre contient « AxeltoMed »). */
+const BASE='https://fywxiyhtpbjzhxpvopak.supabase.co/functions/v1/',API=BASE+'divinorya',TEINTES=['#c7a4ff','#ff9f7a','#7ee0a1','#ffd36e','#8fd3ff','#f78fb3'];
+let PROJETS=[
+  {id:'divinorya',nom:'Divinorya',couleur:'#f2c46d',info:'Abonnements Le Cercle et packs de lectures'},
+  {id:'axeltomed',nom:'AxeltoMed',couleur:'#7cc4ff',info:'Abonnements récurrents, factures payées dans Bexio (saisie hebdomadaire)'}];
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chf=new Intl.NumberFormat('fr-CH',{style:'currency',currency:'CHF'}),chf0=new Intl.NumberFormat('fr-CH',{style:'currency',currency:'CHF',maximumFractionDigits:0});
 const nomPays=p=>{try{return p&&p!=='ZZ'?new Intl.DisplayNames(['fr'],{type:'region'}).of(p):'Inconnu'}catch(e){return p}};
 const LIB={vente:'Paiement',abonnement:'Nouvel abonnement',renouvellement:'Renouvellement',resiliation:'Résiliation',essai:'Essai gratuit'};
-let code='',g=null,filtre='tous',vus=new Set(),evs=[],stats={},sim=null,poll=0;
+let code='',g=null,filtre='tous',vus=new Set(),evs=[],stats={},sim=null,poll=0,file=[],fileId=0,bx={app:null,comptes:[]},aRetirer='';
 try{code=sessionStorage.getItem('ckCode')||''}catch(e){}
 async function api(b,f){const r=await fetch(f?BASE+f:API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,code})});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.erreur||r.status);e.code=j.erreur;throw e}return j}
 const dvEv=v=>({...v,projet:'divinorya',libelle:v.mode==='payment'?'Pack de 5 lectures':!v.montant?'Le Cercle, essai':v.montant>=8900?'Le Cercle, annuel':'Le Cercle, mensuel',type:v.mode==='payment'?'vente':!v.montant?'essai':'abonnement',mensuel:v.montant>=8900?Math.round(v.montant/12):v.montant,periode:v.montant>=8900?'an':'mois'});
-function monter(demo){if(g)g.destroy();g=GlobeLive.mount($('#globe'),{titre:'Encaissé, tous projets',projets:PROJETS.map(p=>({id:p.id,nom:p.nom,couleur:p.couleur})),demo});vus=new Set();evs=[];rendreAct()}
-function ajouter(ev,anime){if(ev.id&&vus.has(ev.id))return;if(ev.id)vus.add(ev.id);ev._neuf=anime;evs.unshift(ev);evs=evs.slice(0,300);g.push(ev,anime);rendreAct();rendreProjets()}
+function projetsBexio(){let neuf=false;bx.comptes.forEach((c,i)=>{const id='bx:'+c.compte;if(!PROJETS.some(p=>p.id===id)){PROJETS.push({id,nom:c.nom,couleur:TEINTES[i%TEINTES.length],info:'Factures payées dans Bexio (hors AxeltoMed)',bexio:c.compte});neuf=true}});
+  PROJETS=PROJETS.filter(p=>!p.bexio||bx.comptes.some(c=>c.compte===p.bexio));return neuf}
+function monter(demo){if(g)g.destroy();g=GlobeLive.mount($('#globe'),{titre:'Encaissé, tous projets',projets:PROJETS.map(p=>({id:p.id,nom:p.nom,couleur:p.couleur})),demo});vus=new Set();evs=[];filtres();rendreAct()}
+function ajouter(ev,anime){if(ev.id&&vus.has(ev.id))return;if(!PROJETS.some(p=>p.id===ev.projet))return;if(ev.id)vus.add(ev.id);ev._neuf=anime;evs.unshift(ev);evs=evs.slice(0,400);g.push(ev,anime);rendreAct();rendreProjets()}
 function rejouer(L){L.forEach(v=>{if(!vus.has(v.id)&&!file.some(x=>x.id===v.id))file.push(v)});if(!fileId)fileId=setInterval(()=>{const v=file.shift();if(!v){clearInterval(fileId);fileId=0;return}ajouter(v,true)},2600)}
-async function axel(prem){try{const d=await api({action:'axeltomed',depuis:0},'cockpit');relies.axeltomed=!!d.relie;autoriserBx=!!d.autoriser;if(!d.relie)return;stats.axeltomed={actifs:d.clientsActifs,mrr:d.mrr};const L=d.ventes.map(v=>({...v,projet:'axeltomed'}));if(prem)L.forEach(v=>ajouter(v,false));else rejouer(L)}catch(e){relies.axeltomed=false}}
-function rendreProjets(){$('#projets').innerHTML=PROJETS.map(p=>{const L=evs.filter(e=>e.projet===p.id),s=stats[p.id]||{};const enc=g?.projets[p.id]?.total||0;
-  const mois=L.filter(e=>e.t>Date.now()/1000-30*86400);
-  const ok=sim||relies[p.id];return `<article class="pj ${ok?'':'vide'}" style="--c:${p.couleur}"><h3>${esc(p.nom)}</h3><p>${esc(p.info)}</p><div class="kp">
-    <div><b>${chf.format(enc/100)}</b><span>encaissé</span></div><div><b>${s.mrr!=null?chf0.format(s.mrr):'–'}</b><span>revenu mensuel</span></div>
-    <div><b>${s.actifs??'–'}</b><span>abonnés payants</span></div><div><b>${mois.length}</b><span>mouvements sur 30 jours</span></div></div>
-    ${ok?(p.id==='axeltomed'&&!sim?'<p class="relier" style="color:var(--mute)">Bexio relu toutes les 10 minutes ; une saisie hebdomadaire se rejoue sur le globe.</p>':''):(p.id==='axeltomed'&&autoriserBx?'<p class="relier">Bexio n’est pas encore autorisé.</p><button type="button" class="prim" onclick="relierBexio()">Relier Bexio</button>':'<p class="relier">Source à relier : application Bexio à déclarer côté serveur.</p>')}</article>`}).join('')}
+async function lireBexio(){try{const d=await api({action:'bexio',depuis:0},'cockpit');bx={app:d.app,comptes:d.comptes||[],ventes:d.ventes||[],axeltomed:d.axeltomed};
+    if(d.axeltomed)stats.axeltomed={actifs:d.axeltomed.clients,mrr:d.axeltomed.mrr};bx.comptes.forEach(c=>stats['bx:'+c.compte]={ouvert:c.ouvert,nbOuvertes:c.nbOuvertes,ok:c.ok,erreur:c.erreur});return true}catch(e){bx.erreur=e.code||'serveur';return false}}
+function rendreComptes(){const L=bx.comptes||[];$('#bxc').innerHTML=(L.length?L.map(c=>`<div class="bxl"><div><span>${esc(c.nom)}</span><small class="${c.ok===false?'ko':''}">${c.ok===false?'Lecture impossible : '+esc(c.erreur):'Relié, relu toutes les 10 minutes'}</small></div><button type="button" data-r="${esc(c.compte)}">${aRetirer===c.compte?'Confirmer le retrait':'Retirer'}</button></div>`).join(''):'<p style="color:var(--mute);margin:0">Aucun compte Bexio relié pour le moment.</p>')+
+  (bx.app===false?'<p class="relier">L’application Bexio n’est pas déclarée côté serveur.</p>':`<div><button type="button" class="prim" id="bxAdd">${L.length?'Ajouter un autre compte Bexio':'Relier un compte Bexio'}</button></div><p style="color:var(--mute);font-size:13px;margin:4px 0 0">Bexio redemande la connexion à chaque ajout : choisissez le compte ou l’entreprise à relier, puis autorisez « Cockpit Axelto ». Répétez pour chaque entreprise.</p>`);
+  $('#bxAdd')&&($('#bxAdd').onclick=async()=>{try{const d=await api({action:'bexio_lien'},'cockpit');location.href=d.url}catch(e){majHeure('Bexio n’a pas pu s’ouvrir : '+(e.code||'erreur'))}});
+  $('#bxc').querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const c=b.dataset.r;if(aRetirer!==c){aRetirer=c;rendreComptes();return}aRetirer='';try{await api({action:'bexio_retirer',compte:c},'cockpit');await lireBexio();projetsBexio();monter(false);await charger()}catch(e){}rendreComptes()})}
+function rendreProjets(){$('#projets').innerHTML=PROJETS.map(p=>{const L=evs.filter(e=>e.projet===p.id),s=stats[p.id]||{},enc=g?.projets[p.id]?.total||0,mois=L.filter(e=>e.t>Date.now()/1000-30*86400).length;
+  const ok=sim||p.id==='divinorya'||(p.id==='axeltomed'?bx.comptes.length>0:s.ok!==false);
+  const kp=p.bexio?`<div><b>${chf.format(enc/100)}</b><span>encaissé</span></div><div><b>${s.ouvert!=null?chf0.format(s.ouvert):'–'}</b><span>factures ouvertes</span></div><div><b>${s.nbOuvertes??'–'}</b><span>factures à encaisser</span></div><div><b>${mois}</b><span>paiements sur 30 jours</span></div>`
+    :`<div><b>${chf.format(enc/100)}</b><span>encaissé</span></div><div><b>${s.mrr!=null?chf0.format(s.mrr):'–'}</b><span>revenu mensuel</span></div><div><b>${s.actifs??'–'}</b><span>${p.id==='axeltomed'?'clients actifs':'abonnés payants'}</span></div><div><b>${mois}</b><span>mouvements sur 30 jours</span></div>`;
+  return `<article class="pj ${ok?'':'vide'}" style="--c:${p.couleur}"><h3>${esc(p.nom)}</h3><p>${esc(p.info)}</p><div class="kp">${kp}</div>${!ok&&p.id==='axeltomed'?'<p class="relier">Reliez un compte Bexio plus bas pour voir AxeltoMed.</p>':''}</article>`}).join('')}
 function rendreAct(){const L=evs.filter(e=>filtre==='tous'||e.projet===filtre).slice(0,60);
   $('#act').innerHTML=L.length?L.map(e=>{const p=PROJETS.find(x=>x.id===e.projet)||PROJETS[0],neg=e.type==='resiliation',d=new Date(e.t*1000);
     return `<tr class="${e._neuf?'neuf':''}"><td data-l="Heure">${d.toLocaleDateString('fr-CH',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'})}</td><td data-l="Projet" style="--c:${p.couleur}"><span class="pt"></span>${esc(p.nom)}</td><td data-l="Mouvement">${esc([e.client,e.libelle||LIB[e.type]].filter(Boolean).join(', '))}</td><td data-l="Pays">${esc(nomPays(e.pays))}</td><td data-l="Montant" class="n ${neg?'neg':''}">${e.montant?(neg?'− ':'')+chf.format(e.montant/100):'–'}</td></tr>`}).join(''):'<tr><td colspan="5" class="vide-t">Aucun mouvement pour le moment. Les paiements s’afficheront ici dès leur arrivée.</td></tr>';
   evs.forEach(e=>e._neuf=false)}
-function filtres(){$('#filtres').innerHTML=[{id:'tous',nom:'Tous les projets'},...PROJETS].map(p=>`<button type="button" data-f="${p.id}" aria-pressed="${filtre===p.id}">${esc(p.nom)}</button>`).join('');
+function filtres(){$('#filtres').innerHTML=[{id:'tous',nom:'Tous les projets'},...PROJETS].map(p=>`<button type="button" data-f="${esc(p.id)}" aria-pressed="${filtre===p.id}">${esc(p.nom)}</button>`).join('');
   $('#filtres').querySelectorAll('button').forEach(b=>b.onclick=()=>{filtre=b.dataset.f;filtres();rendreAct()})}
-window.relierBexio=async()=>{try{const d=await api({action:'bexio_lien'},'cockpit');location.href=d.url}catch(e){majHeure('Bexio n’a pas pu s’ouvrir : '+(e.code||'erreur'))}};
 function majHeure(t){$('#maj').innerHTML=`<i></i>${esc(t)}`}
 async function stat(){try{const d=await api({action:'cockpit',jours:30});stats.divinorya={actifs:d.abos.filter(a=>a.statut==='active').length,mrr:d.abos.filter(a=>a.statut==='active').reduce((s,a)=>s+(a.montant||0)/(a.intervalle==='year'?12:1),0)/100}}catch(e){}}
-async function demarrer(){$('#err').textContent='';try{const d=await api({action:'flux',depuis:0});$('#entree').remove();monter(false);d.ventes.forEach(v=>ajouter(dvEv(v),false));await stat();await axel(true);let tour=0;rendreProjets();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'));
-    clearInterval(poll);poll=setInterval(async()=>{if(document.hidden)return;try{const d=await api({action:'flux',depuis:Math.floor(Date.now()/1000)-86400});const n=d.ventes.filter(v=>!vus.has(v.id));n.forEach(v=>ajouter(dvEv(v),true));if(n.length)await stat();if(++tour%4===0)await axel(false);rendreProjets();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'))}catch(e){majHeure('Connexion interrompue, nouvel essai dans 15 s')}},15000)}
-  catch(e){$('#err').textContent=e.code==='code'?'Code refusé. Vérifiez-le et réessayez.':'Le serveur ne répond pas. Vérifiez la connexion internet et réessayez.';try{sessionStorage.removeItem('ckCode')}catch(x){}}}
+async function charger(){const d=await api({action:'flux',depuis:0});d.ventes.forEach(v=>ajouter(dvEv(v),false));(bx.ventes||[]).forEach(v=>ajouter(v,false));await stat();rendreProjets();rendreComptes()}
+async function demarrer(){$('#err').textContent='';try{await api({action:'flux',depuis:Math.floor(Date.now()/1000)})}catch(e){$('#err').textContent=e.code==='code'?'Code refusé. Vérifiez-le et réessayez.':'Le serveur ne répond pas. Vérifiez la connexion internet et réessayez.';try{if(e.code==='code')sessionStorage.removeItem('ckCode')}catch(x){}return}
+  $('#entree')?.remove();await lireBexio();projetsBexio();monter(false);await charger();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'));let tour=0;
+  clearInterval(poll);poll=setInterval(async()=>{if(document.hidden)return;try{const d=await api({action:'flux',depuis:Math.floor(Date.now()/1000)-86400});const n=d.ventes.filter(v=>!vus.has(v.id));n.forEach(v=>ajouter(dvEv(v),true));if(n.length)await stat();
+    if(++tour%4===0&&await lireBexio()){if(projetsBexio()){monter(false);await charger()}else rejouer(bx.ventes||[]);rendreComptes()}rendreProjets();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'))}catch(e){majHeure('Connexion interrompue, nouvel essai dans 15 s')}},15000)}
 $('#f').onsubmit=e=>{e.preventDefault();code=$('#code').value;try{sessionStorage.setItem('ckCode',code)}catch(x){}demarrer()};
 $('#sim').onclick=()=>{$('#entree').remove();monter(true);majHeure('Simulation, aucune donnée réelle');let n=0;
   const off=[{projet:'divinorya',montant:990,libelle:'Le Cercle, mensuel',type:'abonnement'},{projet:'divinorya',montant:900,libelle:'Pack de 5 lectures',type:'vente'},{projet:'divinorya',montant:0,libelle:'Le Cercle, essai',type:'essai'},
     {projet:'axeltomed',montant:89000,libelle:'Abonnement mensuel, cabinet',type:'renouvellement',pays:'CH'},{projet:'axeltomed',montant:249000,libelle:'Abonnement mensuel, groupe médical',type:'abonnement',pays:'CH'},{projet:'axeltomed',montant:89000,libelle:'Abonnement mensuel, cabinet',type:'resiliation',pays:'FR'}];
   const P=['CH','CH','FR','FR','BE','CA','LU','MA','SN','MC','US'];
   stats={divinorya:{actifs:'–',mrr:null},axeltomed:{actifs:'–',mrr:null}};sim=setInterval(()=>{const f=off[Math.floor(Math.random()*off.length)];ajouter({id:'s'+(n++),t:Date.now()/1000,pays:f.pays||P[Math.floor(Math.random()*P.length)],...f},true)},2600);rendreProjets()};
-filtres();rendreProjets();rendreAct();if(location.hash==='#bexio-relie'||location.hash==='#bexio-refuse'){const ok=location.hash==='#bexio-relie';history.replaceState(null,'',location.pathname);setTimeout(()=>majHeure(ok?'Bexio est relié : AxeltoMed arrive sur le globe.':'Bexio n’a pas été relié. Réessayez depuis la carte AxeltoMed.'),1500)}if(code)demarrer();else $('#code').focus();
+filtres();rendreProjets();rendreAct();rendreComptes();
+if(location.hash==='#bexio-relie'||location.hash==='#bexio-refuse'){const ok=location.hash==='#bexio-relie';history.replaceState(null,'',location.pathname);setTimeout(()=>majHeure(ok?'Compte Bexio relié : ses factures arrivent sur le globe.':'Le compte Bexio n’a pas été relié. Réessayez depuis « Comptes Bexio ».'),2500)}
+if(code)demarrer();else $('#code').focus();
 }
 </script></body></html>
