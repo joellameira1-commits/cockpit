@@ -35,6 +35,17 @@ label{display:block;font-size:14px;margin-bottom:6px}input{width:100%;font:inher
 .bxc{display:flex;flex-direction:column;gap:8px;max-width:760px}.bxl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.bxl span{font-weight:600}.bxl small{color:var(--mute);display:block;font-weight:400}.bxl .ko{color:#ff9b9b}.prim{background:#f2c46d;color:#1a1206;border:0;font-weight:600}
 .err{color:#ff9b9b;font-size:14px;min-height:1.4em;margin:8px 0 0}
 @media(max-width:600px){#globe{height:640px;border-radius:14px}.gl-flux li:nth-child(n+3){display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
+
+.trafic{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(0,240px);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.tr-k b{display:block;font-size:34px;font-weight:700;color:var(--aqua);line-height:1.1}.tr-k span{color:var(--mute);font-size:13px}
+.tr-bars{display:flex;align-items:flex-end;gap:3px;height:120px}.tr-bars i{flex:1;background:var(--aqua);opacity:.75;border-radius:3px 3px 0 0;min-height:2px}
+.tr-pays{font-size:14px}.tr-pays div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}
+.ag-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.ag-lien{color:var(--aqua);font-size:14px}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.ag{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.ag b{display:block;font-size:15px}.ag p{margin:4px 0 8px;color:var(--mute);font-size:13px}
+.ag .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.ag .st i{width:8px;height:8px;border-radius:50%;background:#f2c46d}.ag .st.on i{background:var(--aqua)}
+.ag .kpi{font-size:12px;color:var(--ink);margin-top:6px}
+@media(max-width:760px){.trafic{grid-template-columns:1fr}}
 /* ===== GlobeLive ===== */
 .gl{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 35% 55%,#0b2236 0%,#050b14 62%);color:#e8eef5;font-family:Manrope,'DM Sans',system-ui,sans-serif;border-radius:18px;min-height:520px;isolation:isolate}
 .gl:fullscreen{border-radius:0}
@@ -67,6 +78,8 @@ label{display:block;font-size:14px;margin-bottom:6px}input{width:100%;font:inher
 <header><h1>Cockpit général</h1><p class="maj" id="maj"><i></i>Connexion…</p></header>
 <section class="band"><div id="globe"></div></section>
 <section class="band"><h2>Projets</h2><div class="projets" id="projets"></div></section>
+<section class="band"><h2>Trafic Divinorya · 30 derniers jours</h2><div class="trafic"><div class="tr-k" id="trK"></div><div class="tr-bars" id="trBars" aria-label="Visites par jour"></div><div class="tr-pays" id="trPays"></div></div></section>
+<section class="band"><div class="ag-h"><h2>Agents au travail · Studio Séléné</h2><a class="ag-lien" href="https://claude.ai/artifact/Xh6ojqEHvwsQjLMhFvineJ">Ouvrir le Studio Séléné</a></div><div class="agents" id="agents"></div></section>
 <section class="band"><h2>Comptes Bexio</h2><div id="bxc" class="bxc"></div></section>
 <section class="band"><h2>Activité en direct</h2><div class="filtres" id="filtres"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Heure</th><th>Projet</th><th>Catégorie</th><th>Mouvement</th><th>Pays</th><th>Montant</th></tr></thead><tbody id="act"></tbody></table></div></section>
@@ -225,8 +238,16 @@ function filtres(){$('#filtres').innerHTML=[{id:'tous',nom:'Tous les projets'},.
   $('#filtres').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{filtreCat=b.dataset.c;filtres();rendreAct()});
   $('#filtres').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filtre=b.dataset.f;filtres();rendreAct()})}
 function majHeure(t){$('#maj').innerHTML=`<i></i>${esc(t)}`}
-async function stat(){try{const d=await api({action:'cockpit',jours:30}),A=d.abos.filter(a=>a.statut==='active'),M=A.filter(a=>a.intervalle!=='year'),Y=A.filter(a=>a.intervalle==='year');stats.divinorya={d:{nbMois:M.length,mrrMois:M.reduce((s,a)=>s+(a.montant||0),0)/100,nbAn:Y.length,arr:Y.reduce((s,a)=>s+(a.montant||0),0)/100}}}catch(e){}}
-async function charger(){const d=await api({action:'flux',depuis:0});d.ventes.forEach(v=>ajouter(dvEv(v),false));(bx.ventes||[]).forEach(v=>ajouter(v,false));await stat();rendreProjets();rendreComptes()}
+
+const AGENTS=[['Directeur de Studio Séléné','Pilote le plan du jour et la cadence de 5 publications.','Publications validées à l’heure'],['Stratège contenus','Piliers, calendrier, temps forts.','Part des publications par pilier'],['Scénariste de la saga','Les 24 épisodes du voyage de Séléné.','Retour en story d’un épisode à l’autre'],['Rédacteur de légendes','Accroches et légendes, vouvoiement.','Enregistrements et partages'],['Directeur artistique','Visuels dans la charte Divinorya.','Clics vers le profil'],['Monteur Reels','Reels de 7 à 20 secondes.','Durée moyenne de visionnage'],['Traducteur et localisateur','Français, puis anglais et autres langues.','Portée par pays'],['Planificateur de diffusion','Programme via vidIQ après validation.','Zéro créneau manqué'],['Community manager','Réponses aux commentaires et messages, à valider.','Délai de réponse'],['Analyste performance','Garder, décliner, archiver.','Médiane des vues sur 7 jours'],['Gardien de marque','Charte, aucune promesse, mention IA.','Zéro publication retirée']];
+let trafic=null;
+function rendreTrafic(){if(!trafic)return;const pj=trafic.parJour||[],tot=pj.reduce((s,x)=>s+(x.n||0),0),mx=Math.max(1,...pj.map(x=>x.n||0)),last=pj.length?pj[pj.length-1]:null;
+  $('#trK').innerHTML=`<b>${tot.toLocaleString('fr-CH')}</b><span>visites sur 30 jours</span><br><span>${last?esc(String(last.jour).slice(5))+' : '+(last.n||0)+' visites':''}</span>`;
+  $('#trBars').innerHTML=pj.map(x=>`<i style="height:${Math.round((x.n||0)/mx*100)}%" title="${esc(x.jour)} : ${x.n||0}"></i>`).join('');
+  $('#trPays').innerHTML=(trafic.visites||[]).slice(0,6).map(v=>`<div><span>${esc(v.pays==='ZZ'?'Inconnu':v.pays)}</span><b>${v.n||0}</b></div>`).join('')||'<span>Aucune visite enregistrée.</span>'}
+function rendreAgents(){$('#agents').innerHTML=AGENTS.map((a,i)=>`<div class="ag"><b>${esc(a[0])}</b><p>${esc(a[1])}</p><span class="st"><i></i>Prêt · en attente du compte Instagram relié</span><div class="kpi">Indicateur : ${esc(a[2])}</div></div>`).join('')}
+async function stat(){try{const d=await api({action:'cockpit',jours:30});trafic={parJour:d.parJour,visites:d.visites};rendreTrafic();const A=d.abos.filter(a=>a.statut==='active'),M=A.filter(a=>a.intervalle!=='year'),Y=A.filter(a=>a.intervalle==='year');stats.divinorya={d:{nbMois:M.length,mrrMois:M.reduce((s,a)=>s+(a.montant||0),0)/100,nbAn:Y.length,arr:Y.reduce((s,a)=>s+(a.montant||0),0)/100}}}catch(e){}}
+async function charger(){const d=await api({action:'flux',depuis:0});d.ventes.forEach(v=>ajouter(dvEv(v),false));(bx.ventes||[]).forEach(v=>ajouter(v,false));await stat();rendreProjets();rendreComptes();rendreAgents()}
 async function demarrer(){$('#err').textContent='';try{await api({action:'flux',depuis:Math.floor(Date.now()/1000)})}catch(e){$('#err').textContent=e.code==='code'?'Code refusé. Vérifiez-le et réessayez.':'Le serveur ne répond pas. Vérifiez la connexion internet et réessayez.';try{if(e.code==='code')sessionStorage.removeItem('ckCode')}catch(x){}return}
   $('#entree')?.remove();await lireBexio();projetsBexio();monter(false);await charger();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'));let tour=0;
   clearInterval(poll);poll=setInterval(async()=>{if(document.hidden)return;try{const d=await api({action:'flux',depuis:Math.floor(Date.now()/1000)-86400});const n=d.ventes.filter(v=>!vus.has(v.id));n.forEach(v=>ajouter(dvEv(v),true));if(n.length)await stat();
