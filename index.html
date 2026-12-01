@@ -6,46 +6,59 @@
 /* VOICE : salle de contrôle de nuit, sobre ; IDEA : un globe d'observation où arrive l'argent de chaque projet ;
    PICTURE : le globe en direct ; COLOUR et TYPE : nuit #050b14, aqua #5fd4c4, une couleur par projet, Manrope partout ;
    LAYOUT : globe en tête, projets côte à côte, puis l'activité en direct ; tout s'empile sur téléphone. */
-:root{color-scheme:dark;--bg:#050b14;--panel:#0a1a2a;--line:rgba(154,216,255,.12);--ink:#e8eef5;--mute:#8fa3b6;--aqua:#5fd4c4}
+:root{color-scheme:dark;--bg:#040812;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--line:rgba(255,255,255,.12);--ink:#eef3f8;--mute:#9aaabd;--aqua:#5fd4c4;--or:#f2c46d;--lilas:#c7a4ff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px max(4vw,16px) 10px}
-h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
-.maj{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.maj i{width:8px;height:8px;border-radius:50%;background:var(--aqua);animation:glPouls 2s infinite}
-.band{padding:0 max(4vw,16px) 28px}
-#globe{height:min(76vh,680px);border:1px solid var(--line)}
-h2{font-size:17px;font-weight:600;margin:6px 0 12px}
+body{margin:0;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:radial-gradient(1200px 700px at 12% -10%,rgba(95,212,196,.16),transparent 60%),radial-gradient(900px 600px at 95% 10%,rgba(199,164,255,.14),transparent 60%),radial-gradient(800px 500px at 50% 110%,rgba(242,196,109,.10),transparent 60%),var(--bg);background-attachment:fixed}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 40px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:10px max(3vw,12px) 0;padding:12px 18px;border-radius:18px;background:rgba(8,14,26,.55);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%)}
+h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.vues{display:flex;gap:4px;overflow-x:auto;flex:1 1 auto;justify-content:center}.vues a{flex:none;color:var(--mute);text-decoration:none;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;min-height:40px;display:flex;align-items:center}
+.vues a.on{color:#06121e;background:linear-gradient(135deg,var(--aqua),#9be7dc)}
+.maj{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:0}.maj i{width:8px;height:8px;border-radius:50%;background:var(--aqua);box-shadow:0 0 10px var(--aqua);animation:glPouls 2s infinite}
+.band{padding:18px max(3vw,12px) 0}
+#globe{height:min(72vh,660px);border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.vue{display:none}.vue.on{display:block}
+h2{font-size:17px;font-weight:700;margin:6px 2px 12px;letter-spacing:-.01em}
 .projets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.pj{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;border-top:3px solid var(--c)}
+.pj{padding:18px 20px;position:relative;overflow:hidden}.pj::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--c),transparent)}
 .pj h3{margin:0 0 2px;font-size:16px;font-weight:700}.pj p{margin:0 0 12px;color:var(--mute);font-size:13px}
 .kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.kp b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kp span{font-size:13px;color:var(--mute)}
-.pj.vide{opacity:.85}.pj .prim{margin-top:10px;background:#f2c46d;color:#1a1206;border:0;font-weight:600}.pj .relier{font-size:13px;color:#f2c46d;margin:10px 0 0}
+.pj.vide{opacity:.85}.pj .relier{font-size:13px;color:var(--or);margin:10px 0 0}
 .filtres{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-button{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
-button[aria-pressed=true]{background:#123049;border-color:var(--aqua)}button:focus-visible,input:focus-visible{outline:2px solid #f2c46d;outline-offset:2px}
-.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
-td{padding:10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}td.n{text-align:right;white-space:nowrap}td .pt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--c)}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+button[aria-pressed=true]{background:rgba(95,212,196,.18);border-color:var(--aqua)}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.prim{background:linear-gradient(135deg,var(--or),#ffdf9e);color:#1a1206;border:0;font-weight:700}
+.tbl{padding:6px 14px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);font-variant-numeric:tabular-nums}td.n{text-align:right;white-space:nowrap}td .pt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--c);box-shadow:0 0 8px var(--c)}
 tr.neuf td{animation:flash 2.4s ease-out}@keyframes flash{0%{background:rgba(242,196,109,.22)}100%{background:transparent}}
 .neg{color:#ff9b9b}.vide-t{color:var(--mute);padding:18px 10px}
-#entree{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(5,11,20,.86);backdrop-filter:blur(6px);padding:20px}
-#entree form{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+#entree{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(4,8,18,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:20px}
+#entree form{width:min(420px,100%);padding:26px}
 #entree h2{font-size:22px;margin:0 0 6px}#entree p{color:var(--mute);font-size:14px;margin:0 0 16px}
-label{display:block;font-size:14px;margin-bottom:6px}input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#06121e;border:1px solid var(--line);border-radius:10px;padding:12px}
-.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.act .prim{background:#f2c46d;color:#1a1206;border:0;font-weight:600}
-.bxc{display:flex;flex-direction:column;gap:8px;max-width:760px}.bxl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.bxl span{font-weight:600}.bxl small{color:var(--mute);display:block;font-weight:400}.bxl .ko{color:#ff9b9b}.prim{background:#f2c46d;color:#1a1206;border:0;font-weight:600}
+label{display:block;font-size:14px;margin-bottom:6px}input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:12px}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.bxc{display:flex;flex-direction:column;gap:8px;max-width:760px}.bxl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px}.bxl span{font-weight:600}.bxl small{color:var(--mute);display:block;font-weight:400}.bxl .ko{color:#ff9b9b}
 .err{color:#ff9b9b;font-size:14px;min-height:1.4em;margin:8px 0 0}
-@media(max-width:600px){#globe{height:640px;border-radius:14px}.gl-flux li:nth-child(n+3){display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
-
-.trafic{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(0,240px);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.tr-k b{display:block;font-size:34px;font-weight:700;color:var(--aqua);line-height:1.1}.tr-k span{color:var(--mute);font-size:13px}
-.tr-bars{display:flex;align-items:flex-end;gap:3px;height:120px}.tr-bars i{flex:1;background:var(--aqua);opacity:.75;border-radius:3px 3px 0 0;min-height:2px}
-.tr-pays{font-size:14px}.tr-pays div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}
-.ag-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.ag-lien{color:var(--aqua);font-size:14px}
-.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
-.ag{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.ag b{display:block;font-size:15px}.ag p{margin:4px 0 8px;color:var(--mute);font-size:13px}
-.ag .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.ag .st i{width:8px;height:8px;border-radius:50%;background:#f2c46d}.ag .st.on i{background:var(--aqua)}
-.ag .kpi{font-size:12px;color:var(--ink);margin-top:6px}
-@media(max-width:760px){.trafic{grid-template-columns:1fr}}
+.duo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.trafic{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) minmax(0,220px);gap:16px;padding:18px 20px}
+.big b{display:block;font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-.02em}.big span{color:var(--mute);font-size:13px}.tr-k b{color:var(--aqua)}
+.tr-bars{display:flex;align-items:flex-end;gap:3px;height:120px}.tr-bars i{flex:1;background:linear-gradient(180deg,var(--aqua),rgba(95,212,196,.25));border-radius:4px 4px 0 0;min-height:2px}
+.tr-pays{font-size:14px}.tr-pays div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.mk{padding:18px 20px}.mk-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.lien{color:var(--aqua);font-size:14px;font-weight:600}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.sl{padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center}
+.sl b{display:block;font-size:20px;font-weight:700}.sl small{display:block;color:var(--mute);font-size:12px}.sl .ph{width:30px;height:30px;border-radius:50%;margin:8px auto;background:radial-gradient(circle at 35% 35%,#fff6dc,#c8a77e);box-shadow:0 0 14px rgba(242,196,109,.4)}
+.sl .ph.vide{background:rgba(255,255,255,.08);box-shadow:none;border:1px dashed rgba(242,196,109,.5)}
+.kig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.kig div{padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.saga{font-size:15px;line-height:1.6}.saga b{color:var(--or)}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.ag{padding:14px 16px}.ag b{display:block;font-size:15px}.ag p{margin:4px 0 8px;color:var(--mute);font-size:13px}
+.ag .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.ag .st i{width:8px;height:8px;border-radius:50%;background:var(--or)}.ag .st.on i{background:var(--aqua);box-shadow:0 0 8px var(--aqua)}
+.ag .kpi{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}.ag .kpi b{font-size:14px}
+@media(max-width:900px){.duo{grid-template-columns:1fr}.trafic{grid-template-columns:1fr}.slots{grid-template-columns:repeat(5,minmax(64px,1fr));overflow-x:auto}}
+@media(max-width:600px){header{margin:6px 8px 0}#globe{height:600px;border-radius:18px}.gl-flux li:nth-child(n+3){display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.kig{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.maj i{animation:none}}
 /* ===== GlobeLive ===== */
 .gl{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 35% 55%,#0b2236 0%,#050b14 62%);color:#e8eef5;font-family:Manrope,'DM Sans',system-ui,sans-serif;border-radius:18px;min-height:520px;isolation:isolate}
 .gl:fullscreen{border-radius:0}
@@ -75,15 +88,19 @@ label{display:block;font-size:14px;margin-bottom:6px}input{width:100%;font:inher
 @media (max-width:760px){.gl-leg{align-items:flex-start}.gl-live{display:none}}
 
 </style></head><body>
-<header><h1>Cockpit général</h1><p class="maj" id="maj"><i></i>Connexion…</p></header>
+<header><h1>Cockpit général</h1><nav class="vues" id="vues"><a href="#vue">Vue d’ensemble</a><a href="#marketing">Marketing</a><a href="#agents-vue">Agents</a><a href="#trafic">Trafic</a><a href="#activite">Activité</a><a href="#comptes">Comptes</a></nav><p class="maj" id="maj"><i></i>Connexion…</p></header>
 <section class="band"><div id="globe"></div></section>
-<section class="band"><h2>Projets</h2><div class="projets" id="projets"></div></section>
-<section class="band"><h2>Trafic Divinorya · 30 derniers jours</h2><div class="trafic"><div class="tr-k" id="trK"></div><div class="tr-bars" id="trBars" aria-label="Visites par jour"></div><div class="tr-pays" id="trPays"></div></div></section>
-<section class="band"><div class="ag-h"><h2>Agents au travail · Studio Séléné</h2><a class="ag-lien" href="https://claude.ai/artifact/Xh6ojqEHvwsQjLMhFvineJ">Ouvrir le Studio Séléné</a></div><div class="agents" id="agents"></div></section>
-<section class="band"><h2>Comptes Bexio</h2><div id="bxc" class="bxc"></div></section>
-<section class="band"><h2>Activité en direct</h2><div class="filtres" id="filtres"></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Heure</th><th>Projet</th><th>Catégorie</th><th>Mouvement</th><th>Pays</th><th>Montant</th></tr></thead><tbody id="act"></tbody></table></div></section>
-<div id="entree"><form id="f"><h2>Cockpit général</h2><p>Saisissez votre code administrateur. Il reste sur cet appareil le temps de la session.</p>
+<div class="vue" id="v-vue"><section class="band"><h2>Projets</h2><div class="projets" id="projets"></div></section>
+  <section class="band"><div class="duo"><div class="glass mk" id="mkResume"></div><div class="glass mk"><h2 style="margin-top:0">Trafic Divinorya, 30 jours</h2><div class="big tr-k" id="trK2"></div></div></div></section></div>
+<div class="vue" id="v-marketing"><section class="band"><div class="glass mk"><div class="mk-h"><h2 style="margin:0">Aujourd’hui sur Instagram</h2><a class="lien" href="https://claude.ai/artifact/Xh6ojqEHvwsQjLMhFvineJ">Ouvrir le Studio Séléné</a></div><div class="slots" id="slots"></div><div class="kig" id="kig"></div><p class="note" id="mkNote"></p></div></section>
+  <section class="band"><div class="glass mk"><h2 style="margin-top:0">Le voyage de Séléné</h2><div class="saga" id="saga"></div></div></section></div>
+<div class="vue" id="v-agents-vue"><section class="band"><h2>Agents au travail · Studio Séléné</h2><div class="agents" id="agents"></div></section></div>
+<div class="vue" id="v-trafic"><section class="band"><h2>Trafic Divinorya · 30 derniers jours</h2><div class="glass trafic"><div class="big tr-k" id="trK"></div><div class="tr-bars" id="trBars" aria-label="Visites par jour"></div><div class="tr-pays" id="trPays"></div></div></section></div>
+<div class="vue" id="v-activite"><section class="band"><h2>Activité en direct</h2><div class="filtres" id="filtres"></div>
+  <div class="glass tbl"><div class="scroll"><table class="stack"><thead><tr><th>Heure</th><th>Projet</th><th>Catégorie</th><th>Mouvement</th><th>Pays</th><th>Montant</th></tr></thead><tbody id="act"></tbody></table></div></div></section></div>
+<div class="vue" id="v-comptes"><section class="band"><h2>Comptes Bexio</h2><div id="bxc" class="bxc"></div></section></div>
+<div style="height:40px"></div>
+<div id="entree"><form id="f" class="glass"><h2>Cockpit général</h2><p>Saisissez votre code administrateur. Il reste sur cet appareil le temps de la session.</p>
   <label for="code">Code administrateur</label><input id="code" type="password" autocomplete="current-password" minlength="12" required>
   <p class="err" id="err" role="alert"></p><div class="act"><button class="prim" type="submit">Ouvrir le cockpit</button><button type="button" id="sim">Voir en simulation</button></div></form></div>
 <script>/* ===== GlobeLive v2 : globe animé en temps réel, modèle commun à tous les cockpits =====
@@ -213,7 +230,7 @@ function ajouter(ev,anime){if(ev.id&&vus.has(ev.id))return;if(!PROJETS.some(p=>p
 function rejouer(L){L.forEach(v=>{if(!vus.has(v.id)&&!file.some(x=>x.id===v.id))file.push(v)});if(!fileId)fileId=setInterval(()=>{const v=file.shift();if(!v){clearInterval(fileId);fileId=0;return}ajouter(v,true)},2600)}
 async function lireBexio(){try{const d=await api({action:'bexio',depuis:0},'cockpit');bx={app:d.app,comptes:d.comptes||[],ventes:d.ventes||[],axeltomed:d.axeltomed};
     if(d.axelto)stats.axelto=d.axelto;bx.comptes.forEach(c=>stats['bx:'+c.compte]={ouvert:c.ouvert,nbOuvertes:c.nbOuvertes,ok:c.ok,erreur:c.erreur});return true}catch(e){bx.erreur=e.code||'serveur';return false}}
-function rendreComptes(){const L=bx.comptes||[];$('#bxc').innerHTML=(L.length?L.map(c=>`<div class="bxl"><div><span>${esc(c.nom)}</span><small class="${c.ok===false?'ko':''}">${c.ok===false?'Lecture impossible : '+esc(c.erreur):'Relié, relu toutes les 10 minutes'}</small></div><button type="button" data-r="${esc(c.compte)}">${aRetirer===c.compte?'Confirmer le retrait':'Retirer'}</button></div>`).join(''):'<p style="color:var(--mute);margin:0">Aucun compte Bexio relié pour le moment.</p>')+
+function rendreComptes(){const L=bx.comptes||[];$('#bxc').innerHTML=(L.length?L.map(c=>`<div class="bxl glass"><div><span>${esc(c.nom)}</span><small class="${c.ok===false?'ko':''}">${c.ok===false?'Lecture impossible : '+esc(c.erreur):'Relié, relu toutes les 10 minutes'}</small></div><button type="button" data-r="${esc(c.compte)}">${aRetirer===c.compte?'Confirmer le retrait':'Retirer'}</button></div>`).join(''):'<p style="color:var(--mute);margin:0">Aucun compte Bexio relié pour le moment.</p>')+
   (bx.app===false?'<p class="relier">L’application Bexio n’est pas déclarée côté serveur.</p>':`<div><button type="button" class="prim" id="bxAdd">${L.length?'Ajouter un autre compte Bexio':'Relier un compte Bexio'}</button></div><p style="color:var(--mute);font-size:13px;margin:4px 0 0">Bexio redemande la connexion à chaque ajout : choisissez le compte ou l’entreprise à relier, puis autorisez « Cockpit Axelto ». Répétez pour chaque entreprise.</p>`);
   $('#bxAdd')&&($('#bxAdd').onclick=async()=>{try{const d=await api({action:'bexio_lien'},'cockpit');location.href=d.url}catch(e){majHeure('Bexio n’a pas pu s’ouvrir : '+(e.code||'erreur'))}});
   $('#bxc').querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const c=b.dataset.r;if(aRetirer!==c){aRetirer=c;rendreComptes();return}aRetirer='';try{await api({action:'bexio_retirer',compte:c},'cockpit');await lireBexio();projetsBexio();monter(false);await charger()}catch(e){}rendreComptes()})}
@@ -229,7 +246,7 @@ function rendreProjets(){$('#projets').innerHTML=PROJETS.map(p=>{const L=evs.fil
   const ok=sim||p.id==='divinorya'||(p.id==='axelto'?bx.comptes.some(c=>c.axelto):s.ok!==false),k=catKpi(p);
   const kp=k?`<div><b>${k.rec[0]}</b><span>Récurrent, ${k.rec[1]}</span></div><div><b>${k.ann[0]}</b><span>Annuel, ${k.ann[1]}</span></div><div><b>${k.div[0]}</b><span>Divers, ${k.div[1]}</span></div><div><b>${chf.format(enc/100)}</b><span>encaissé au total</span></div>`
     :`<div><b>${chf.format(enc/100)}</b><span>encaissé</span></div><div><b>${s.ouvert!=null?chf0.format(s.ouvert):'–'}</b><span>factures ouvertes</span></div><div><b>${s.nbOuvertes??'–'}</b><span>factures à encaisser</span></div><div><b>${mois}</b><span>paiements sur 30 jours</span></div>`;
-  return `<article class="pj ${ok?'':'vide'}" style="--c:${p.couleur}"><h3>${esc(p.nom)}</h3><p>${esc(p.info)}</p><div class="kp">${kp}</div>${!ok&&p.id==='axelto'?'<p class="relier">Reliez le compte Bexio d’Axelto plus bas pour voir AxeltoMed.</p>':''}</article>`}).join('')}
+  return `<article class="pj glass ${ok?'':'vide'}" style="--c:${p.couleur}"><h3>${esc(p.nom)}</h3><p>${esc(p.info)}</p><div class="kp">${kp}</div>${!ok&&p.id==='axelto'?'<p class="relier">Reliez le compte Bexio d’Axelto plus bas pour voir AxeltoMed.</p>':''}</article>`}).join('')}
 function rendreAct(){const L=evs.filter(e=>(filtre==='tous'||e.projet===filtre)&&(filtreCat==='toutes'||e.cat===filtreCat)).slice(0,60);
   $('#act').innerHTML=L.length?L.map(e=>{const p=PROJETS.find(x=>x.id===e.projet)||PROJETS[0],neg=e.type==='resiliation',d=new Date(e.t*1000);
     return `<tr class="${e._neuf?'neuf':''}"><td data-l="Heure">${d.toLocaleDateString('fr-CH',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'})}</td><td data-l="Projet" style="--c:${p.couleur}"><span class="pt"></span>${esc(p.nom)}</td><td data-l="Catégorie">${esc(CATS[e.cat]||'')}</td><td data-l="Mouvement">${esc([e.client,e.libelle||LIB[e.type]].filter(Boolean).join(', '))}</td><td data-l="Pays">${esc(nomPays(e.pays))}</td><td data-l="Montant" class="n ${neg?'neg':''}">${e.montant?(neg?'− ':'')+chf.format(e.montant/100):'–'}</td></tr>`}).join(''):'<tr><td colspan="6" class="vide-t">Aucun mouvement pour le moment. Les paiements s’afficheront ici dès leur arrivée.</td></tr>';
@@ -239,26 +256,38 @@ function filtres(){$('#filtres').innerHTML=[{id:'tous',nom:'Tous les projets'},.
   $('#filtres').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filtre=b.dataset.f;filtres();rendreAct()})}
 function majHeure(t){$('#maj').innerHTML=`<i></i>${esc(t)}`}
 
-const AGENTS=[['Directeur de Studio Séléné','Pilote le plan du jour et la cadence de 5 publications.','Publications validées à l’heure'],['Stratège contenus','Piliers, calendrier, temps forts.','Part des publications par pilier'],['Scénariste de la saga','Les 24 épisodes du voyage de Séléné.','Retour en story d’un épisode à l’autre'],['Rédacteur de légendes','Accroches et légendes, vouvoiement.','Enregistrements et partages'],['Directeur artistique','Visuels dans la charte Divinorya.','Clics vers le profil'],['Monteur Reels','Reels de 7 à 20 secondes.','Durée moyenne de visionnage'],['Traducteur et localisateur','Français, puis anglais et autres langues.','Portée par pays'],['Planificateur de diffusion','Programme via vidIQ après validation.','Zéro créneau manqué'],['Community manager','Réponses aux commentaires et messages, à valider.','Délai de réponse'],['Analyste performance','Garder, décliner, archiver.','Médiane des vues sur 7 jours'],['Gardien de marque','Charte, aucune promesse, mention IA.','Zéro publication retirée']];
-let trafic=null;
+let trafic=null,mk=null;
+const EPS=['Séléné quitte la lune avec 24 petites pierres dans sa besace.','Première escale : un nuage lui demande où elle va.','Une pierre s’échappe sur la Voie lactée.','Une forêt de sapins endormis.','Une chouette lui montre les lumières de la ville.','Premier marché de Noël, cachée dans une boule de verre.','Dimanche : la lecture de la semaine.','Un lac gelé, une pierre qui cligne des yeux.','Le vent du nord veut voler la besace.','Une enfant fait un vœu à sa fenêtre.','Des messages minuscules, très minuscules.','Un secret confié à la neige.','Treizième nuit : suivre la lumière d’une bougie.','Dimanche : un indice entre deux cartes.','La mer en barque de papier.','Une pierre veut voir le soleil se lever.','Une libraire garde un livre pour une inconnue.','Le facteur des étoiles prend la première lettre.','Une carte du monde dessinée sur la buée.','Dimanche : les dernières besaces.','Solstice : la nuit la plus longue.','Les paquets partent, sans rien dire.','Veille de Noël : chaque pierre est prête.','24 décembre : le tirage des douze mois.'];
 function rendreTrafic(){if(!trafic)return;const pj=trafic.parJour||[],tot=pj.reduce((s,x)=>s+(x.n||0),0),mx=Math.max(1,...pj.map(x=>x.n||0)),last=pj.length?pj[pj.length-1]:null;
-  $('#trK').innerHTML=`<b>${tot.toLocaleString('fr-CH')}</b><span>visites sur 30 jours</span><br><span>${last?esc(String(last.jour).slice(5))+' : '+(last.n||0)+' visites':''}</span>`;
+  const k=`<b>${tot.toLocaleString('fr-CH')}</b><span>visites sur 30 jours${last?', dont '+(last.n||0)+' le '+esc(String(last.jour).slice(8,10)+'.'+String(last.jour).slice(5,7)):''}</span>`;$('#trK').innerHTML=k;$('#trK2').innerHTML=k;
   $('#trBars').innerHTML=pj.map(x=>`<i style="height:${Math.round((x.n||0)/mx*100)}%" title="${esc(x.jour)} : ${x.n||0}"></i>`).join('');
-  $('#trPays').innerHTML=(trafic.visites||[]).slice(0,6).map(v=>`<div><span>${esc(v.pays==='ZZ'?'Inconnu':v.pays)}</span><b>${v.n||0}</b></div>`).join('')||'<span>Aucune visite enregistrée.</span>'}
-function rendreAgents(){$('#agents').innerHTML=AGENTS.map((a,i)=>`<div class="ag"><b>${esc(a[0])}</b><p>${esc(a[1])}</p><span class="st"><i></i>Prêt · en attente du compte Instagram relié</span><div class="kpi">Indicateur : ${esc(a[2])}</div></div>`).join('')}
+  $('#trPays').innerHTML=(trafic.visites||[]).slice(0,6).map(v=>`<div><span>${esc(nomPays(v.pays))}</span><b>${v.n||0}</b></div>`).join('')||'<span>Aucune visite enregistrée.</span>'}
+const ST={idee:'À préparer',redige:'Rédigé',valide:'Validé',programme:'Programmé',publie:'Publié'};
+function rendreMk(){const m=mk&&mk.marketing;const j=new Date().toLocaleDateString('fr-CA',{timeZone:'Europe/Zurich'}),[y,mo,d]=j.split('-').map(Number),ep=y===2026&&mo===12&&d<=24?d:0;
+  const cr=(m&&m.jour&&m.jour.date===j&&m.jour.creneaux)||[{h:'08:00',f:'Story'},{h:'12:15',f:'Carrousel'},{h:'17:00',f:'Story'},{h:'19:30',f:'Reel'},{h:'21:30',f:'Story'}];
+  const fait=c=>['valide','programme','publie'].includes(c.statut);
+  $('#slots').innerHTML=cr.map(c=>`<div class="sl"><b>${esc(c.h)}</b><small>${esc(c.f)}</small><div class="ph ${fait(c)?'':'vide'}"></div><small>${esc(ST[c.statut]||'À préparer')}</small></div>`).join('');
+  const ig=(m&&m.instagram)||{};$('#kig').innerHTML=`<div class="big"><b>${ig.abonnes??'–'}</b><span>abonnés @divinorya</span></div><div class="big"><b>${cr.filter(fait).length}/5</b><span>créneaux prêts aujourd’hui</span></div><div class="big"><b>${ig.medianeVues??'–'}</b><span>médiane des vues, 7 jours</span></div>`;
+  $('#mkNote').textContent=(m&&m.note?m.note+' ':'')+(mk&&mk.maj?'Instantané du '+new Date(mk.maj*1000).toLocaleString('fr-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'Aucun instantané reçu du Studio.');
+  $('#saga').innerHTML=ep?`<b>Épisode ${ep} sur 24.</b> ${esc(EPS[ep-1])}<p class="note">Reel de 19:30 et stories du soir. Le cadeau n’est jamais montré.</p>`:'<span class="note">La saga se joue du 1er au 24 décembre.</span>';
+  $('#mkResume').innerHTML=`<div class="mk-h"><h2 style="margin:0">Marketing aujourd’hui</h2><a class="lien" href="#marketing">Détails</a></div><div class="kig" style="margin-top:0"><div class="big"><b>${cr.filter(fait).length}/5</b><span>publications prêtes</span></div><div class="big"><b>${ep||'–'}</b><span>épisode de la saga</span></div><div class="big"><b>${ig.abonnes??'–'}</b><span>abonnés Instagram</span></div></div>`;
+  const A=(m&&m.agents)||[];$('#agents').innerHTML=A.length?A.map(a=>`<div class="ag glass"><b>${esc(a.nom)}</b><span class="st ${a.statut==='actif'?'on':''}"><i></i>${esc(a.statut==='actif'?'Au travail':a.statut==='attente'?'En attente du compte Instagram relié':'Prêt')}</span><div class="kpi"><span>${esc(a.kpi)}</span><b>${a.valeur==null?'–':esc(a.valeur)}</b></div></div>`).join(''):'<p class="note">Aucun agent déclaré.</p>'}
+async function lireMk(){try{mk=await api({action:'marketing'},'cockpit')}catch(e){mk=null}rendreMk()}
+function route(){const h=(location.hash||'#vue').slice(1),ok=document.getElementById('v-'+h)?h:'vue';document.querySelectorAll('.vue').forEach(v=>v.classList.toggle('on',v.id==='v-'+ok));document.querySelectorAll('#vues a').forEach(a=>a.classList.toggle('on',a.hash==='#'+ok))}
+addEventListener('hashchange',route);
 async function stat(){try{const d=await api({action:'cockpit',jours:30});trafic={parJour:d.parJour,visites:d.visites};rendreTrafic();const A=d.abos.filter(a=>a.statut==='active'),M=A.filter(a=>a.intervalle!=='year'),Y=A.filter(a=>a.intervalle==='year');stats.divinorya={d:{nbMois:M.length,mrrMois:M.reduce((s,a)=>s+(a.montant||0),0)/100,nbAn:Y.length,arr:Y.reduce((s,a)=>s+(a.montant||0),0)/100}}}catch(e){}}
-async function charger(){const d=await api({action:'flux',depuis:0});d.ventes.forEach(v=>ajouter(dvEv(v),false));(bx.ventes||[]).forEach(v=>ajouter(v,false));await stat();rendreProjets();rendreComptes();rendreAgents()}
+async function charger(){const d=await api({action:'flux',depuis:0});d.ventes.forEach(v=>ajouter(dvEv(v),false));(bx.ventes||[]).forEach(v=>ajouter(v,false));await stat();await lireMk();rendreProjets();rendreComptes()}
 async function demarrer(){$('#err').textContent='';try{await api({action:'flux',depuis:Math.floor(Date.now()/1000)})}catch(e){$('#err').textContent=e.code==='code'?'Code refusé. Vérifiez-le et réessayez.':'Le serveur ne répond pas. Vérifiez la connexion internet et réessayez.';try{if(e.code==='code')sessionStorage.removeItem('ckCode')}catch(x){}return}
   $('#entree')?.remove();await lireBexio();projetsBexio();monter(false);await charger();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'));let tour=0;
   clearInterval(poll);poll=setInterval(async()=>{if(document.hidden)return;try{const d=await api({action:'flux',depuis:Math.floor(Date.now()/1000)-86400});const n=d.ventes.filter(v=>!vus.has(v.id));n.forEach(v=>ajouter(dvEv(v),true));if(n.length)await stat();
-    if(++tour%4===0&&await lireBexio()){if(projetsBexio()){monter(false);await charger()}else rejouer(bx.ventes||[]);rendreComptes()}rendreProjets();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'))}catch(e){majHeure('Connexion interrompue, nouvel essai dans 15 s')}},15000)}
+    if(tour%4===3)lireMk();if(++tour%4===0&&await lireBexio()){if(projetsBexio()){monter(false);await charger()}else rejouer(bx.ventes||[]);rendreComptes()}rendreProjets();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'))}catch(e){majHeure('Connexion interrompue, nouvel essai dans 15 s')}},15000)}
 $('#f').onsubmit=e=>{e.preventDefault();code=$('#code').value;try{sessionStorage.setItem('ckCode',code)}catch(x){}demarrer()};
 $('#sim').onclick=()=>{$('#entree').remove();monter(true);majHeure('Simulation, aucune donnée réelle');let n=0;
   const off=[{projet:'divinorya',cat:'recurrent',montant:990,libelle:'Le Cercle, mensuel',type:'abonnement'},{projet:'divinorya',cat:'annuel',montant:8900,libelle:'Le Cercle, annuel',type:'abonnement',periode:'an'},{projet:'divinorya',cat:'divers',montant:900,libelle:'Pack de 5 lectures',type:'vente'},{projet:'divinorya',cat:'divers',montant:24000,libelle:'Formation, module 1',type:'vente'},
     {projet:'axelto',cat:'recurrent',montant:89000,libelle:'Mandat mensuel, cabinet',type:'renouvellement',pays:'CH'},{projet:'axelto',cat:'annuel',montant:960000,libelle:'Abonnement annuel, groupe médical',type:'abonnement',periode:'an',pays:'CH'},{projet:'axelto',cat:'divers',montant:150000,libelle:'Diagnostic ponctuel',type:'vente',pays:'CH'}];
   const P=['CH','CH','FR','FR','BE','CA','LU','MA','SN','MC','US'];
   stats={};sim=setInterval(()=>{const f=off[Math.floor(Math.random()*off.length)];ajouter({id:'s'+(n++),t:Date.now()/1000,pays:f.pays||P[Math.floor(Math.random()*P.length)],...f},true)},2600);rendreProjets()};
-filtres();rendreProjets();rendreAct();rendreComptes();
+filtres();rendreProjets();rendreAct();rendreComptes();rendreMk();route();
 if(location.hash==='#bexio-relie'||location.hash==='#bexio-refuse'){const ok=location.hash==='#bexio-relie';history.replaceState(null,'',location.pathname);setTimeout(()=>majHeure(ok?'Compte Bexio relié : ses factures arrivent sur le globe.':'Le compte Bexio n’a pas été relié. Réessayez depuis « Comptes Bexio ».'),2500)}
 if(code)demarrer();else $('#code').focus();
 }
