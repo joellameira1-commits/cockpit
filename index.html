@@ -51,6 +51,9 @@ label{display:block;font-size:14px;margin-bottom:6px}input{width:100%;font:inher
 .sl .ph.vide{background:rgba(255,255,255,.08);box-shadow:none;border:1px dashed rgba(242,196,109,.5)}
 .sl .sl-a{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35;color:#cbd6e2;margin:6px 0 0;text-align:left}.sl .sl-e{display:block;font-size:11px;color:var(--aqua);margin-top:6px;text-align:left}.sl.ok{border-color:rgba(242,196,109,.45);background:rgba(242,196,109,.06)}
 .vues a.ext{color:var(--or)}
+.dvk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px}.dvk>div{padding:14px;border-radius:16px;background:var(--glass);border:1px solid var(--line)}.dvk b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.dvk span{font-size:12px;color:var(--mute)}
+tr.rg th{color:var(--or);font-weight:700;padding-top:14px}
+@media(max-width:900px){.dvk{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.kig div{padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .saga{font-size:15px;line-height:1.6}.saga b{color:var(--or)}
 .note{color:var(--mute);font-size:13px;margin:10px 0 0}
@@ -90,10 +93,15 @@ label{display:block;font-size:14px;margin-bottom:6px}input{width:100%;font:inher
 @media (max-width:760px){.gl-leg{align-items:flex-start}.gl-live{display:none}}
 
 </style></head><body>
-<header><h1>Cockpit général</h1><nav class="vues" id="vues"><a href="#vue">Vue d’ensemble</a><a href="#marketing">Marketing</a><a href="#agents-vue">Agents</a><a href="#trafic">Trafic</a><a href="#activite">Activité</a><a href="#comptes">Comptes</a><a class="ext" href="https://claude.ai/artifact/Xh6ojqEHvwsQjLMhFvineJ">Studio Séléné ↗</a></nav><p class="maj" id="maj"><i></i>Connexion…</p></header>
+<header><h1>Cockpit général</h1><nav class="vues" id="vues"><a href="#vue">Vue d’ensemble</a><a href="#divinorya">Divinorya</a><a href="#marketing">Marketing</a><a href="#agents-vue">Agents</a><a href="#trafic">Trafic</a><a href="#activite">Activité</a><a href="#comptes">Comptes</a><a class="ext" href="https://claude.ai/artifact/Xh6ojqEHvwsQjLMhFvineJ">Studio Séléné ↗</a></nav><p class="maj" id="maj"><i></i>Connexion…</p></header>
 <section class="band"><div id="globe"></div></section>
 <div class="vue" id="v-vue"><section class="band"><h2>Projets</h2><div class="projets" id="projets"></div></section>
   <section class="band"><div class="duo"><div class="glass mk" id="mkResume"></div><div class="glass mk"><h2 style="margin-top:0">Trafic Divinorya, 30 jours</h2><div class="big tr-k" id="trK2"></div></div></div></section></div>
+<div class="vue" id="v-divinorya"><section class="band"><div class="mk-h"><h2 style="margin:0">Divinorya en détail</h2><div class="filtres" id="dvPer" style="margin:0"></div></div>
+  <div class="dvk" id="dvK"></div>
+  <div class="glass mk" style="margin-top:14px"><h2 style="margin-top:0">Visites par jour</h2><div class="tr-bars" id="dvBars" aria-label="Visites par jour"></div></div>
+  <div class="glass tbl" style="margin-top:14px"><div class="scroll"><table class="stack"><thead><tr><th>Pays</th><th>Visites</th><th>Essais</th><th>Payants</th><th>Annulés</th><th>Impayés</th><th>Packs</th><th>Conversion</th></tr></thead><tbody id="dvR"></tbody></table></div></div>
+  <p class="note">Visites : une par appareil et par jour, pays estimé d’après le fuseau horaire, sans cookie ni adresse IP. Abonnements lus dans Stripe (pays de facturation). « Signés » et « annulés » portent sur la période choisie ; essais, payants et impayés sont l’état d’aujourd’hui. Les paiements de test exclus n’apparaissent nulle part.</p></section></div>
 <div class="vue" id="v-marketing"><section class="band"><div class="glass mk"><div class="mk-h"><h2 style="margin:0">Aujourd’hui sur Instagram</h2><a class="lien" href="https://claude.ai/artifact/Xh6ojqEHvwsQjLMhFvineJ">Ouvrir le Studio Séléné</a></div><div class="slots" id="slots"></div><div class="kig" id="kig"></div><p class="note" id="mkNote"></p></div></section>
   <section class="band"><div class="glass mk"><h2 style="margin-top:0">Le voyage de Séléné</h2><div class="saga" id="saga"></div></div></section></div>
 <div class="vue" id="v-agents-vue"><section class="band"><h2>Agents au travail · Studio Séléné</h2><div class="agents" id="agents"></div></section></div>
@@ -264,6 +272,21 @@ function rendreTrafic(){if(!trafic)return;const pj=trafic.parJour||[],tot=pj.red
   const k=`<b>${tot.toLocaleString('fr-CH')}</b><span>visites sur 30 jours${last?', dont '+(last.n||0)+' le '+esc(String(last.jour).slice(8,10)+'.'+String(last.jour).slice(5,7)):''}</span>`;$('#trK').innerHTML=k;$('#trK2').innerHTML=k;
   $('#trBars').innerHTML=pj.map(x=>`<i style="height:${Math.round((x.n||0)/mx*100)}%" title="${esc(x.jour)} : ${x.n||0}"></i>`).join('');
   $('#trPays').innerHTML=(trafic.visites||[]).slice(0,6).map(v=>`<div><span>${esc(nomPays(v.pays))}</span><b>${v.n||0}</b></div>`).join('')||'<span>Aucune visite enregistrée.</span>'}
+const DV_REG={Europe:'CH FR BE LU MC DE AT IT ES PT GB NL IE PL CZ SE NO DK FI GR HU RO BG HR SI SK LT LV EE IS LI AD SM MT CY RS BA ME MK AL UA MD',"Amérique du Nord":'CA US',"Amérique latine et Caraïbes":'MX BR AR CL CO PE VE UY PY BO EC CR PA DO HT CU MQ GP GF',Afrique:'MA DZ TN SN CI CM CD CG GA ML BF NE TD BJ TG GN MG MU RE YT EG ZA KE NG RW BI DJ',"Moyen-Orient":'AE LB IL SA QA KW TR JO',Asie:'JP CN SG HK KR IN TH VN PH ID MY TW',"Océanie":'AU NZ PF NC WF'};
+const dvRegion=p=>{for(const r in DV_REG)if(DV_REG[r].split(' ').includes(p))return r;return 'Pays non identifié'};
+let dvJ=30;
+async function lireDv(j){dvJ=j||dvJ;$('#dvPer').innerHTML=[7,30,90,365].map(n=>`<button type="button" aria-pressed="${n===dvJ}" data-j="${n}">${n===365?'1 an':n+' jours'}</button>`).join('');$('#dvPer').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>lireDv(+b.dataset.j));
+  let d;try{d=await api({action:'cockpit',jours:dvJ})}catch(e){$('#dvK').innerHTML='<p class="note">Les chiffres de Divinorya n’ont pas pu se charger.</p>';return}
+  const t0=Date.now()/1000-dvJ*86400,P={},add=(p,k,n=1)=>{(P[p]=P[p]||{v:0,essai:0,actif:0,annule:0,impaye:0,pack:0})[k]+=n};
+  d.visites.forEach(x=>add(x.pays,'v',x.n));
+  d.abos.forEach(a=>{if(a.statut==='trialing')add(a.pays,'essai');else if(a.statut==='active')add(a.pays,'actif');else if(a.statut==='past_due'||a.statut==='unpaid')add(a.pays,'impaye');if(a.annule&&a.annule>=t0)add(a.pays,'annule')});
+  (d.membres||[]).forEach(m=>{if(m.credits>0)add(m.pays,'pack',m.n)});
+  const T=Object.values(P).reduce((s,x)=>{for(const k in x)s[k]=(s[k]||0)+x[k];return s},{}),signes=d.abos.filter(a=>a.cree>=t0&&a.statut!=='incomplete_expired').length;
+  const mrr=d.abos.filter(a=>a.statut==='active').reduce((s,a)=>s+(a.montant||0)/(a.intervalle==='year'?12:1),0)/100;
+  $('#dvK').innerHTML=[[T.v||0,'visites'],[signes,'abonnements signés'],[T.essai||0,'essais en cours'],[T.actif||0,'abonnés payants'],[T.annule||0,'annulés'],[chf.format(mrr),'revenu mensuel']].map(([b,l])=>`<div><b>${esc(b)}</b><span>${l}</span></div>`).join('');
+  const mx=Math.max(1,...d.parJour.map(x=>x.n));$('#dvBars').innerHTML=d.parJour.map(x=>`<i style="height:${Math.round(x.n/mx*100)}%" title="${esc(x.jour)} : ${x.n}"></i>`).join('')||'<span class="note">Aucune visite enregistrée.</span>';
+  const R={};Object.entries(P).forEach(([p,x])=>{(R[dvRegion(p)]=R[dvRegion(p)]||[]).push([p,x])});
+  $('#dvR').innerHTML=Object.entries(R).sort((a,b)=>b[1].reduce((s,x)=>s+x[1].v,0)-a[1].reduce((s,x)=>s+x[1].v,0)).map(([r,L])=>`<tr class="rg"><th colspan="8">${esc(r)}</th></tr>`+L.sort((a,b)=>b[1].v-a[1].v).map(([p,x])=>`<tr><td data-l="Pays">${esc(nomPays(p))}</td><td data-l="Visites">${x.v}</td><td data-l="Essais">${x.essai}</td><td data-l="Payants">${x.actif}</td><td data-l="Annulés">${x.annule}</td><td data-l="Impayés">${x.impaye}</td><td data-l="Packs">${x.pack}</td><td data-l="Conversion">${x.v?((x.actif/x.v)*100).toFixed(1)+' %':'–'}</td></tr>`).join('')).join('')||'<tr><td colspan="8" class="vide-t">Pas encore de données.</td></tr>'}
 const ST={idee:'À préparer',redige:'Rédigé',valide:'Validé',programme:'Programmé',publie:'Publié'};
 function rendreMk(){const m=mk&&mk.marketing;const j=new Date().toLocaleDateString('fr-CA',{timeZone:'Europe/Zurich'}),[y,mo,d]=j.split('-').map(Number),ep=y===2026&&mo===12&&d<=24?d:0;
   const cr=(m&&m.jour&&m.jour.date===j&&m.jour.creneaux)||[{h:'08:00',f:'Story'},{h:'12:15',f:'Carrousel'},{h:'17:00',f:'Story'},{h:'19:30',f:'Reel'},{h:'21:30',f:'Story'}];
@@ -278,11 +301,11 @@ async function lireMk(){try{mk=await api({action:'marketing'},'cockpit')}catch(e
 function route(){const h=(location.hash||'#vue').slice(1),ok=document.getElementById('v-'+h)?h:'vue';document.querySelectorAll('.vue').forEach(v=>v.classList.toggle('on',v.id==='v-'+ok));document.querySelectorAll('#vues a').forEach(a=>a.classList.toggle('on',a.hash==='#'+ok))}
 addEventListener('hashchange',route);
 async function stat(){try{const d=await api({action:'cockpit',jours:30});trafic={parJour:d.parJour,visites:d.visites};rendreTrafic();const A=d.abos.filter(a=>a.statut==='active'),M=A.filter(a=>a.intervalle!=='year'),Y=A.filter(a=>a.intervalle==='year');stats.divinorya={d:{nbMois:M.length,mrrMois:M.reduce((s,a)=>s+(a.montant||0),0)/100,nbAn:Y.length,arr:Y.reduce((s,a)=>s+(a.montant||0),0)/100}}}catch(e){}}
-async function charger(){const d=await api({action:'flux',depuis:0});d.ventes.forEach(v=>ajouter(dvEv(v),false));(bx.ventes||[]).forEach(v=>ajouter(v,false));await stat();await lireMk();rendreProjets();rendreComptes()}
+async function charger(){lireDv();const d=await api({action:'flux',depuis:0});d.ventes.forEach(v=>ajouter(dvEv(v),false));(bx.ventes||[]).forEach(v=>ajouter(v,false));await stat();await lireMk();rendreProjets();rendreComptes()}
 async function demarrer(){$('#err').textContent='';try{await api({action:'flux',depuis:Math.floor(Date.now()/1000)})}catch(e){$('#err').textContent=e.code==='code'?'Code refusé. Vérifiez-le et réessayez.':'Le serveur ne répond pas. Vérifiez la connexion internet et réessayez.';try{if(e.code==='code')sessionStorage.removeItem('ckCode')}catch(x){}return}
   $('#entree')?.remove();await lireBexio();projetsBexio();monter(false);await charger();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'));let tour=0;
   clearInterval(poll);poll=setInterval(async()=>{if(document.hidden)return;try{const d=await api({action:'flux',depuis:Math.floor(Date.now()/1000)-86400});const n=d.ventes.filter(v=>!vus.has(v.id));n.forEach(v=>ajouter(dvEv(v),true));if(n.length)await stat();
-    if(tour%4===3)lireMk();if(++tour%4===0&&await lireBexio()){if(projetsBexio()){monter(false);await charger()}else rejouer(bx.ventes||[]);rendreComptes()}rendreProjets();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'))}catch(e){majHeure('Connexion interrompue, nouvel essai dans 15 s')}},15000)}
+    if(tour%4===3){lireMk();if(location.hash==='#divinorya')lireDv()}if(++tour%4===0&&await lireBexio()){if(projetsBexio()){monter(false);await charger()}else rejouer(bx.ventes||[]);rendreComptes()}rendreProjets();majHeure('En direct, mis à jour à '+new Date().toLocaleTimeString('fr-CH'))}catch(e){majHeure('Connexion interrompue, nouvel essai dans 15 s')}},15000)}
 $('#f').onsubmit=e=>{e.preventDefault();code=$('#code').value;try{sessionStorage.setItem('ckCode',code)}catch(x){}demarrer()};
 $('#sim').onclick=()=>{$('#entree').remove();monter(true);majHeure('Simulation, aucune donnée réelle');let n=0;
   const off=[{projet:'divinorya',cat:'recurrent',montant:990,libelle:'Le Cercle, mensuel',type:'abonnement'},{projet:'divinorya',cat:'annuel',montant:8900,libelle:'Le Cercle, annuel',type:'abonnement',periode:'an'},{projet:'divinorya',cat:'divers',montant:900,libelle:'Pack de 5 lectures',type:'vente'},{projet:'divinorya',cat:'divers',montant:24000,libelle:'Formation, module 1',type:'vente'},
