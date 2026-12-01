@@ -49,6 +49,8 @@ label{display:block;font-size:14px;margin-bottom:6px}input{width:100%;font:inher
 .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.sl{padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center}
 .sl b{display:block;font-size:20px;font-weight:700}.sl small{display:block;color:var(--mute);font-size:12px}.sl .ph{width:30px;height:30px;border-radius:50%;margin:8px auto;background:radial-gradient(circle at 35% 35%,#fff6dc,#c8a77e);box-shadow:0 0 14px rgba(242,196,109,.4)}
 .sl .ph.vide{background:rgba(255,255,255,.08);box-shadow:none;border:1px dashed rgba(242,196,109,.5)}
+.sl .sl-a{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35;color:#cbd6e2;margin:6px 0 0;text-align:left}.sl .sl-e{display:block;font-size:11px;color:var(--aqua);margin-top:6px;text-align:left}.sl.ok{border-color:rgba(242,196,109,.45);background:rgba(242,196,109,.06)}
+.vues a.ext{color:var(--or)}
 .kig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.kig div{padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .saga{font-size:15px;line-height:1.6}.saga b{color:var(--or)}
 .note{color:var(--mute);font-size:13px;margin:10px 0 0}
@@ -88,7 +90,7 @@ label{display:block;font-size:14px;margin-bottom:6px}input{width:100%;font:inher
 @media (max-width:760px){.gl-leg{align-items:flex-start}.gl-live{display:none}}
 
 </style></head><body>
-<header><h1>Cockpit général</h1><nav class="vues" id="vues"><a href="#vue">Vue d’ensemble</a><a href="#marketing">Marketing</a><a href="#agents-vue">Agents</a><a href="#trafic">Trafic</a><a href="#activite">Activité</a><a href="#comptes">Comptes</a></nav><p class="maj" id="maj"><i></i>Connexion…</p></header>
+<header><h1>Cockpit général</h1><nav class="vues" id="vues"><a href="#vue">Vue d’ensemble</a><a href="#marketing">Marketing</a><a href="#agents-vue">Agents</a><a href="#trafic">Trafic</a><a href="#activite">Activité</a><a href="#comptes">Comptes</a><a class="ext" href="https://claude.ai/artifact/Xh6ojqEHvwsQjLMhFvineJ">Studio Séléné ↗</a></nav><p class="maj" id="maj"><i></i>Connexion…</p></header>
 <section class="band"><div id="globe"></div></section>
 <div class="vue" id="v-vue"><section class="band"><h2>Projets</h2><div class="projets" id="projets"></div></section>
   <section class="band"><div class="duo"><div class="glass mk" id="mkResume"></div><div class="glass mk"><h2 style="margin-top:0">Trafic Divinorya, 30 jours</h2><div class="big tr-k" id="trK2"></div></div></div></section></div>
@@ -266,7 +268,7 @@ const ST={idee:'À préparer',redige:'Rédigé',valide:'Validé',programme:'Prog
 function rendreMk(){const m=mk&&mk.marketing;const j=new Date().toLocaleDateString('fr-CA',{timeZone:'Europe/Zurich'}),[y,mo,d]=j.split('-').map(Number),ep=y===2026&&mo===12&&d<=24?d:0;
   const cr=(m&&m.jour&&m.jour.date===j&&m.jour.creneaux)||[{h:'08:00',f:'Story'},{h:'12:15',f:'Carrousel'},{h:'17:00',f:'Story'},{h:'19:30',f:'Reel'},{h:'21:30',f:'Story'}];
   const fait=c=>['valide','programme','publie'].includes(c.statut);
-  $('#slots').innerHTML=cr.map(c=>`<div class="sl"><b>${esc(c.h)}</b><small>${esc(c.f)}</small><div class="ph ${fait(c)?'':'vide'}"></div><small>${esc(ST[c.statut]||'À préparer')}</small></div>`).join('');
+  $('#slots').innerHTML=cr.map(c=>`<div class="sl ${fait(c)?'ok':''}"><b>${esc(c.h)}</b><small>${esc(c.f)}</small><div class="ph ${fait(c)?'':'vide'}"></div><small>${esc(ST[c.statut]||'À préparer')}</small>${c.a?`<p class="sl-a">${esc(c.a)}</p>`:''}${c.etat?`<span class="sl-e">${esc(c.etat)}</span>`:''}</div>`).join('');
   const ig=(m&&m.instagram)||{};$('#kig').innerHTML=`<div class="big"><b>${ig.abonnes??'–'}</b><span>abonnés @divinorya</span></div><div class="big"><b>${cr.filter(fait).length}/5</b><span>créneaux prêts aujourd’hui</span></div><div class="big"><b>${ig.medianeVues??'–'}</b><span>médiane des vues, 7 jours</span></div>`;
   $('#mkNote').textContent=(m&&m.note?m.note+' ':'')+(mk&&mk.maj?'Instantané du '+new Date(mk.maj*1000).toLocaleString('fr-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'Aucun instantané reçu du Studio.');
   $('#saga').innerHTML=ep?`<b>Épisode ${ep} sur 24.</b> ${esc(EPS[ep-1])}<p class="note">Reel de 19:30 et stories du soir. Le cadeau n’est jamais montré.</p>`:'<span class="note">La saga se joue du 1er au 24 décembre.</span>';
